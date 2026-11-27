@@ -1,0 +1,40 @@
+PROMO НА 800RUB для курса https://stepik.org/a/296482
+
+mkdir vault && cd vault
+
+mkdir -p ./vault-data
+sudo chown -R 100:100 ./vault-data
+sudo chmod -R 755 ./vault-data
+
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: vault
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_ADDR: "http://0.0.0.0:8200"
+      VAULT_LOCAL_CONFIG: |
+        {
+          "storage": {
+            "file": {
+              "path": "/vault/data"
+            }
+          },
+          "listener": {
+            "tcp": {
+              "address": "0.0.0.0:8200",
+              "tls_disable": true
+            }
+          },
+          "default_lease_ttl": "168h",
+          "max_lease_ttl": "720h",
+          "ui": true,
+          "disable_mlock": true
+        }
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./vault-data:/vault/data
+    restart: unless-stopped
+    command: server
